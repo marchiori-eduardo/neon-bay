@@ -231,6 +231,14 @@ function buildWater() {
     const cab = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.8, 1.5), new THREE.MeshStandardMaterial({ color: b.c, emissive: b.c, emissiveIntensity: 0.6 }));
     cab.position.set(-0.6, 1.2, 0); g.add(cab);
     g.position.set(b.x * S, 0, b.y * S); g.rotation.y = -b.a;
+    if (b.fuga) {
+      // rastro de espuma (aparece quando a lancha parte no final)
+      const wake = new THREE.Mesh(new THREE.PlaneGeometry(14, 3.2).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ map: DOT, color: 0xcff6ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+      wake.position.set(-8, 0.1, 0); g.add(wake); g.userData.wake = wake;
+      const luz = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: 0x00f0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+      luz.scale.set(3, 3, 1); luz.position.set(-0.6, 2, 0); g.add(luz);
+    }
     scene.add(g); boatMeshes.push({ g, b });
   }
 }
@@ -767,7 +775,73 @@ function syncAgents(lista, now) {
   }
 }
 
+// ---------------------------------------------------------------------
+// Cutscene final: o carro entra no píer, a lancha parte rumo ao sol
+// ---------------------------------------------------------------------
+const CARRO_ATE = 2.6, LANCHA_SAI = 2.9;
+const easeIO = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+function lanchaFuga() { return boatMeshes.find((o) => o.b.fuga); }
+function atualizarFinal(G, now) {
+  if (G.estado !== 'cutscene' || !G.cut) return;
+  const t = (now - G.cut.t0) / 1000;
+  const L = lanchaFuga();
+  if (G.cut.x0 === undefined) {
+    G.cut.x0 = G.car.x; G.cut.y0 = G.car.y;
+    const bx = L.b.x * S, bz = L.b.y * S;
+    const dx = sun.position.x - bx, dz = sun.position.z - bz, d = Math.hypot(dx, dz);
+    G.cut.dir = [dx / d, dz / d];
+  }
+  // 1) o carro percorre o píer até a lancha
+  const pierY = 25 * W_.T + W_.T / 2, fimX = 40.6 * W_.T;
+  if (t < CARRO_ATE) {
+    const k = easeIO(Math.min(1, t / CARRO_ATE));
+    const x = G.cut.x0 + (fimX - G.cut.x0) * k, y = G.cut.y0 + (pierY - G.cut.y0) * Math.min(1, k * 2.5);
+    player.position.set(x * S, 0, y * S);
+    // vira suavemente para o leste (direção do píer)
+    if (G.cut.rot === undefined) G.cut.rot = Math.atan2(Math.sin(-G.car.ang), Math.cos(-G.car.ang));
+    G.cut.rot *= 0.9;
+    player.rotation.y = G.cut.rot;
+    player.visible = true;
+    for (const w of player.userData.wheels) w.rotation.z -= 0.35;
+  } else {
+    player.position.set(fimX * S, 0, pierY * S);
+    player.rotation.y = 0;
+    player.visible = t < CARRO_ATE + 0.25; // "embarca" na lancha
+  }
+  // 2) a lancha acelera rumo ao sol, deixando rastro
+  const bt = Math.max(0, t - LANCHA_SAI);
+  const dist = Math.min(520, 0.5 * 2.6 * bt * bt + 3 * bt);
+  const [ux, uz] = G.cut.dir;
+  L.g.position.x = L.b.x * S + ux * dist;
+  L.g.position.z = L.b.y * S + uz * dist;
+  const alvoRot = -Math.atan2(uz, ux);
+  L.g.rotation.y += (alvoRot - L.g.rotation.y) * 0.05;
+  L.g.rotation.z = bt > 0 ? -0.06 : 0;
+  L.g.userData.wake.material.opacity = Math.min(0.85, bt * 0.6);
+}
+function cameraFinal(G, dt, now) {
+  const t = (now - G.cut.t0) / 1000, L = lanchaFuga();
+  const car = player.position, boat = L.g.position, [ux, uz] = G.cut.dir || [1, 0];
+  let pos, look, shot;
+  if (t < CARRO_ATE) { shot = 0; pos = car.clone().add(new THREE.Vector3(-3.4, 1.7, 4.2)); look = car.clone().add(new THREE.Vector3(1.5, 0.6, 0)); }
+  else if (t < 7.5) { shot = 1; pos = boat.clone().add(new THREE.Vector3(-ux * 4 - uz * 8, 2.6, -uz * 4 + ux * 8)); look = boat.clone().add(new THREE.Vector3(ux * 2, 0.9, uz * 2)); }
+  else {
+    shot = 2;
+    // câmera segue atrás da lancha, mais devagar que ela: o barco vai se afastando rumo ao sol
+    const percorrido = Math.hypot(boat.x - L.b.x * S, boat.z - L.b.y * S);
+    const atras = 9 + Math.min(60, (t - 7.5) * 2.2);
+    const base = Math.max(0, percorrido - atras);
+    pos = new THREE.Vector3(L.b.x * S + ux * base - ux * 2, 3.2, L.b.y * S + uz * base - uz * 2);
+    look = boat.clone().add(new THREE.Vector3(ux * 6, 1.5, uz * 6));
+  }
+  if (shot !== G.cut.shot) { camPos.copy(pos); camLook.copy(look); G.cut.shot = shot; }
+  else { camPos.lerp(pos, Math.min(1, dt * 5)); camLook.lerp(look, Math.min(1, dt * 6)); }
+  camera.fov = shot === 2 ? 46 : 55;
+  camera.position.copy(camPos); camera.lookAt(camLook); camera.updateProjectionMatrix();
+}
+
 function updateCamera(G, dt, shake, now) {
+  if (G.estado === 'cutscene' && G.cut && G.cut.dir) { cameraFinal(G, dt, now); return; }
   const c = G.car, sp = Math.hypot(c.vx, c.vy), r = Math.min(1.4, sp / 640);
   if (G.estado === 'attract') {
     const t = now / 14000, cx = W_.WORLD_W * S * 0.45, cz = W_.WORLD_H * S * 0.5;
@@ -875,7 +949,11 @@ function frame(st) {
 
   // água, barcos, sinais
   waterTex.offset.x = (now / 40000) % 1; waterTex.offset.y = (now / 90000) % 1;
-  for (const { g, b } of boatMeshes) { g.position.y = Math.sin(now / 600 + b.x) * 0.12; g.rotation.z = Math.sin(now / 900 + b.y) * 0.04; }
+  for (const { g, b } of boatMeshes) {
+    g.position.y = Math.sin(now / 600 + b.x) * 0.12; g.rotation.z = Math.sin(now / 900 + b.y) * 0.04;
+    if (b.fuga && G.estado !== 'cutscene') { g.position.x = b.x * S; g.position.z = b.y * S; g.rotation.y = -b.a; g.userData.wake.material.opacity = 0; }
+  }
+  atualizarFinal(G, now);
   for (const bc of beacons) bc.visible = Math.floor(now / 700 + bc.userData.blink) % 3 === 0;
 
   updateProps(G, dt);

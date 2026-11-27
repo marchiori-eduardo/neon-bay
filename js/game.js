@@ -534,7 +534,7 @@
       R3.frame({
         G, traffic, particles, skids, now, dt: lastDt, shake: cam.shake, alvo, alvoNode: node(alvo.i, alvo.j),
         corAlvo: G.fuga ? '#00f0ff' : FASES[G.fase].cor,
-        mostrarAlvo: G.estado !== 'transition' || !!(G.cine && !G.cine.player),
+        mostrarAlvo: (G.estado !== 'transition' && G.estado !== 'cutscene') || !!(G.cine && !G.cine.player),
       });
       renderMinimap(now);
       return;
@@ -979,6 +979,57 @@
     telefone('Madame Zero', 'O COFRE ABRIU! A cidade inteira tá atrás de você. Corre pra Marina — a lancha tá com o motor ligado!');
   }
 
+  // ---------- Final: o carro entra no píer, a lancha parte rumo ao sol e sobem os créditos ----------
+  const EQUIPE = ['Eduardo Marchiori']; // ← adicione aqui os nomes dos integrantes do grupo
+  const DURACAO_FINAL = 19000;
+  let finalTimer = null;
+
+  function iniciarCutscene() {
+    if (G.estado === 'cutscene' || G.estado === 'end') return;
+    G.estado = 'cutscene';
+    G.cut = { t0: performance.now() };
+    G.car.vx = 0; G.car.vy = 0;
+    keys.clear();
+    Som.motor(0, false); Som.pneu(0); Som.setTensao(0); Som.fase();
+    $('hud').classList.add('hidden'); $('phone').classList.add('hidden'); $('banner').classList.add('hidden');
+    const mm = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    const linha = (a, b) => `<div class="cr-row"><span>${a}</span><b>${b}</b></div>`;
+    $('credits-roll').innerHTML = `
+      <div class="cr-title">NEON BAY</div>
+      <div class="cr-sub">O ÚLTIMO GOLPE</div>
+      <div class="cr-block"><h3>O GOLPE EM NÚMEROS</h3>
+        ${linha('Acertos', `${G.total}/${TOTAL_ACERTOS}`)}${linha('Erros', `${G.erros}/${MAX_ERROS}`)}
+        ${linha('Dicas usadas', G.dicas)}${linha('Tempo restante', mm(G.tempo))}
+        ${linha('Objetos destruídos', G.caos)}${linha('Pontuação', fmt(pontuacao()))}</div>
+      <div class="cr-block"><h3>DESENVOLVIMENTO</h3>${EQUIPE.map((n) => `<p>${n}</p>`).join('')}</div>
+      <div class="cr-block"><h3>ELENCO</h3>
+        ${linha('Ás', 'você')}${linha('Madame Zero', 'a mente do plano')}${linha('Pixel', 'hacker')}
+        ${linha('Tonho', 'dono do desmanche')}${linha('Lua e Rex', 'brigados até hoje')}</div>
+      <div class="cr-block"><h3>MATEMÁTICA</h3>
+        <p>Princípio Fundamental da Contagem</p><p>Permutação simples e com repetição</p>
+        <p>Arranjo simples · Combinação simples</p><p>Problemas com restrições</p>
+        <p class="cr-note">60 questões, todas conferidas por força bruta</p></div>
+      <div class="cr-block"><h3>TECNOLOGIA</h3><p>JavaScript · Three.js · Web Audio API</p><p>Trilha sonora gerada por código</p></div>
+      <div class="cr-block"><h3>DISCIPLINA</h3><p>Matemática Discreta</p><p>Ciência de Dados e Inteligência Artificial · UTFPR</p></div>
+      <div class="cr-block"><h3>AGRADECIMENTOS ESPECIAIS</h3><p>Aos 4 960 PINs com pelo menos um algarismo repetido</p><p>Aos 20 160 anagramas de DINHEIRO</p><p>E a você, por jogar.</p></div>
+      <div class="cr-end">FIM?</div>`;
+    const cr = $('credits');
+    cr.classList.remove('hidden');
+    const roll = $('credits-roll');
+    roll.style.animation = 'none'; void roll.offsetWidth; roll.style.animation = '';
+    clearTimeout(finalTimer);
+    finalTimer = setTimeout(terminarCutscene, DURACAO_FINAL);
+    setTimeout(() => { if (G.estado === 'cutscene') { Som.turbo(); Som.buzina(); } }, 2900); // a lancha parte
+  }
+
+  function terminarCutscene() {
+    if (!G || G.estado !== 'cutscene') return;
+    clearTimeout(finalTimer);
+    $('credits').classList.add('hidden');
+    fimDeJogo('vitoria');
+  }
+  $('credits').addEventListener('click', terminarCutscene);
+
   function pontuacao() {
     return Math.max(0, G.total * 1000 + Math.round(G.tempo) * 5 - G.erros * 250 - G.dicas * 150);
   }
@@ -1071,7 +1122,7 @@
         const d = Math.hypot(G.car.x - an.x, G.car.y - an.y);
         if (G.spotCooldown && d > 150) G.spotCooldown = false;
         if (d < 70 && !G.spotCooldown && G.estado === 'play') {
-          if (G.fuga) fimDeJogo('vitoria');
+          if (G.fuga) iniciarCutscene();
           else abrirMissao();
         }
       } else if (G.estado === 'attract') {
@@ -1079,7 +1130,7 @@
         for (const a of traffic) atualizarAgente(a, dt);
         const tt = now / 9000;
         G.car.x = WORLD_W * 0.45 + Math.cos(tt) * 1300; G.car.y = WORLD_H * 0.5 + Math.sin(tt * 1.3) * 1200;
-      } else if (G.estado === 'transition') {
+      } else if (G.estado === 'transition' || G.estado === 'cutscene') {
         for (const a of traffic) atualizarAgente(a, dt);
       }
       // câmera com antecipação do movimento
@@ -1102,6 +1153,7 @@
   window.addEventListener('keydown', (e) => {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     if (!G) return;
+    if (G.estado === 'cutscene') { if (['Enter', 'Space', 'Escape'].includes(e.code)) terminarCutscene(); return; }
     if (G.estado === 'question') {
       if (e.code === 'Escape' && !G.respondida) fecharPainel();
       // Enter avança (se o foco já estiver num botão, o próprio navegador clica nele)
@@ -1126,6 +1178,7 @@
 
   function comecar() {
     Som.init();
+    clearTimeout(finalTimer); $('credits').classList.add('hidden');
     $('screen-start').classList.add('hidden');
     $('screen-end').classList.add('hidden');
     $('screen-pause').classList.add('hidden');
@@ -1163,6 +1216,29 @@
       irAoAlvo() { const a = alvoAtual(), n = node(a.i, a.j); G.car.x = n.x; G.car.y = n.y + 40; G.spotCooldown = false; },
       resposta() { return G.q && G.q.resposta; },
       viatura() { spawnViatura(); },
+      // pula direto para a missão n (1 a 5), com os acertos das anteriores já contados
+      fase(n) {
+        if (!G || G.estado === 'attract') { comecar(); }
+        token++;
+        G.fase = Math.max(0, Math.min(4, n - 1)); G.hitsFase = 0; G.q = null; G.respondida = false; G.fuga = false;
+        G.total = FASES.slice(0, G.fase).reduce((s, f) => s + f.need, 0);
+        panelWrap.classList.add('hidden');
+        iniciarFase();
+        return `Missão ${G.fase + 1}: ${FASES[G.fase].nome}`;
+      },
+      // pula direto para a fuga final (12/12 acertos), com o carro perto da Marina
+      fuga() {
+        if (!G || G.estado === 'attract') { comecar(); }
+        token++;
+        G.fase = 4; G.hitsFase = 4; G.total = TOTAL_ACERTOS; G.q = null; G.respondida = false;
+        panelWrap.classList.add('hidden');
+        const n = node(FUGA.i, FUGA.j - 1); G.car.x = n.x; G.car.y = n.y + 40; G.car.ang = Math.PI / 2; G.car.vx = G.car.vy = 0;
+        if (R3) R3.resetCamera(G);
+        iniciarFuga();
+        return 'Fuga! Dirija até a Marina (ou use NEON.irAoAlvo()).';
+      },
+      // pula direto para a cutscene final
+      final() { this.fuga(); setTimeout(() => { this.irAoAlvo(); }, 3200); return 'Rodando o final...'; },
     };
   }
 

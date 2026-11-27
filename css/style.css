@@ -177,6 +177,25 @@ b { color: #fff; }
 .end-stats .v { text-align: right; font-family: 'Share Tech Mono', monospace; color: var(--cyan); }
 .end-stats .score { color: var(--gold); font-size: 24px; }
 
+/* ================= Créditos finais ================= */
+#credits { position: fixed; inset: 0; overflow: hidden; cursor: pointer;
+  background: linear-gradient(90deg, rgba(5, 3, 15, 0.82) 0%, rgba(5, 3, 15, 0.55) 34%, transparent 55%); }
+#credits-roll { position: absolute; left: 6vw; width: min(460px, 88vw); top: 0; text-align: center;
+  animation: creditsRoll 17s linear 2.4s both; }
+.cr-title { font-family: 'Monoton', 'Rajdhani', sans-serif; font-size: clamp(44px, 7vw, 76px); color: #ffe6fb;
+  text-shadow: 0 0 10px var(--pink), 0 0 30px var(--pink); line-height: 1; }
+.cr-sub { letter-spacing: 10px; color: var(--cyan); text-shadow: 0 0 10px var(--cyan); font-weight: 700; font-size: 22px; margin-bottom: 30px; }
+.cr-block { margin: 34px 0; }
+.cr-block h3 { margin: 0 0 10px; color: var(--pink); letter-spacing: 4px; font-size: 16px; text-shadow: 0 0 8px var(--pink); }
+.cr-block p { margin: 4px 0; font-size: 21px; color: #fff; text-shadow: 0 2px 6px #000; }
+.cr-note { color: var(--green) !important; font-size: 17px !important; }
+.cr-row { display: flex; justify-content: space-between; gap: 16px; font-size: 19px; padding: 2px 0; text-shadow: 0 2px 6px #000; }
+.cr-row span { color: var(--muted); }
+.cr-row b { color: var(--cyan); font-family: 'Share Tech Mono', monospace; }
+.cr-end { font-size: 54px; font-weight: 700; letter-spacing: 8px; color: var(--gold); text-shadow: 0 0 20px var(--gold); margin-top: 60px; }
+.credits-skip { position: absolute; right: 20px; bottom: 16px; color: rgba(255, 255, 255, 0.45); letter-spacing: 2px; font-size: 14px; }
+@keyframes creditsRoll { from { transform: translateY(100vh); } to { transform: translateY(-100%); } }
+
 /* ================= Animações ================= */
 @keyframes pulse { from { opacity: 1; } to { opacity: 0.45; } }
 @keyframes starIn { 0% { transform: scale(2.4); } 100% { transform: scale(1); } }

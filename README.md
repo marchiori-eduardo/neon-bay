@@ -20,7 +20,7 @@
 |---|---|
 | **Mundo aberto em 3D, não um quiz** | Você dirige pela cidade neon com a câmera atrás do carro (Three.js): prédios com janelas acesas, faróis que iluminam a rua, mar com sol synthwave, trânsito, derrapagem, turbo, minimapa e GPS. As questões são as **travas das missões**, no lugar onde a história acontece. |
 | **Cidade interativa** | Cones, hidrantes e caixas voam quando você bate; pedestres pulam para fora do caminho; viaturas com giroflex te perseguem com sirene que fica mais alta quando chegam perto; marcas de pneu e som de pneu cantando na derrapagem; buzina, rádio e duas câmeras (atrás do carro / de cima). |
-| **Câmera de cinema** | Ao começar cada missão, a câmera sobrevoa o destino enquanto o nome da missão aparece; ao concluir, ela gira em volta do carro. |
+| **Câmera de cinema** | Ao começar cada missão, a câmera sobrevoa o destino enquanto o nome da missão aparece; ao concluir, ela gira em volta do carro. No final, uma cutscene: o carro atravessa o píer, a lancha parte rumo ao sol synthwave e os créditos sobem com as estatísticas da partida. |
 | **A cidade fala de matemática** | Outdoors nos telhados com trocadilhos: *Pizzaria Fatorial (5! = 120 sabores)*, *Táxi Pascal*, *Lava-Jato 2ⁿ*, *Hotel Anagrama*, *Arranjos Florais (aqui a ordem importa!)*… |
 | **A matemática está no mapa** | Na missão *Rota de Fuga*, as ruas da cidade formam uma grade, e os problemas de **caminhos mínimos** (permutação com repetição) são desenhados como mapas com blitz ✖ e passagens obrigatórias ★. |
 | **Erro tem consequência no mundo** | Cada erro = **+1 estrela de procurado** e uma **viatura de verdade** sai te caçando pelas ruas. Se ela te alcança, você perde 15 s. 5 estrelas = preso. |
@@ -111,7 +111,15 @@ python -m http.server 8000
 
 Depois abra `http://localhost:8000`. (Abrir `index.html` com dois cliques também funciona, mas aí o navegador bloqueia o 3D e o jogo abre no modo 2D.)
 
-**Modo de teste:** `http://localhost:8000/?debug` expõe `NEON.irAoAlvo()` e `NEON.resposta()` no console, para demonstrar as fases rapidamente na apresentação.
+**Modo de demonstração:** abra o jogo com `?debug` no final do endereço (ex.: `https://marchiori-eduardo.github.io/neon-bay/?debug`) e use no console do navegador (F12):
+
+| Comando | O que faz |
+|---|---|
+| `NEON.fase(4)` | pula para a missão 4 (vale de 1 a 5), com os acertos anteriores já contados |
+| `NEON.fuga()` | pula para a fuga final (12/12 acertos) |
+| `NEON.final()` | roda direto a cutscene final com os créditos |
+| `NEON.irAoAlvo()` | teletransporta o carro até o marcador da missão |
+| `NEON.resposta()` | mostra a resposta da questão aberta |
 
 ## Publicação
 
