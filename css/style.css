@@ -222,3 +222,80 @@ b { color: #fff; }
   #hud-keys { display: none; }
   .p-enun { font-size: 17px; }
 }
+
+/* ================= Celular / tablet (body.touch) ================= */
+#touch-ui, #rotate-hint { display: none; }
+body.touch #touch-ui { display: block; }
+body.touch #hud-keys { display: none; }
+.tc-btn, .tc-mini { pointer-events: auto; touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  font-family: 'Rajdhani', sans-serif; font-weight: 700; color: #fff; cursor: pointer; user-select: none; }
+.tc-btn { position: relative; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(10, 8, 24, 0.45); backdrop-filter: blur(3px); letter-spacing: 1px; }
+.tc-btn.on { background: rgba(255, 43, 214, 0.55); border-color: var(--pink); box-shadow: 0 0 18px var(--pink); transform: scale(0.95); }
+.tc-left { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 14px; }
+.tc-steer { width: 86px; height: 86px; font-size: 34px; }
+.tc-right { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex; gap: 10px; align-items: flex-end; }
+.tc-col { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.tc-gas { width: 96px; height: 96px; font-size: 14px; border-color: rgba(57, 255, 136, 0.7); }
+.tc-gas.on { background: rgba(57, 255, 136, 0.45); border-color: var(--green); box-shadow: 0 0 18px var(--green); }
+.tc-brake { width: 66px; height: 66px; font-size: 15px; border-color: rgba(255, 51, 85, 0.7); }
+.tc-small { width: 58px; height: 58px; font-size: 11px; line-height: 1.1; }
+.tc-nitro { border-color: rgba(64, 200, 255, 0.8); }
+.tc-nitro.on { background: rgba(64, 200, 255, 0.5); box-shadow: 0 0 18px #40c8ff; }
+.tc-acoes { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+.tc-mini { width: 44px; height: 36px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(10, 8, 24, 0.6); font-size: 14px; }
+#rotate-hint { position: absolute; inset: 0; pointer-events: auto; z-index: 5; background: rgba(5, 3, 15, 0.94);
+  place-items: center; text-align: center; font-size: 22px; font-weight: 700; color: var(--cyan); padding: 24px; }
+.rot-icon { font-size: 64px; margin-bottom: 12px; animation: pulse 0.8s infinite alternate; }
+@media (orientation: portrait) { body.touch #rotate-hint { display: grid; } body.touch #phone, body.touch #toast { display: none; } }
+
+/* HUD compacto */
+body.touch #hud-mission { top: 8px; left: 8px; min-width: 0; max-width: 200px; padding: 6px 10px; }
+body.touch .mis-label { font-size: 10px; letter-spacing: 1px; }
+body.touch #hud-nome { font-size: 18px; }
+body.touch #hud-alvo { font-size: 13px; }
+body.touch .pdot { width: 10px; height: 10px; }
+body.touch #hud-right { top: 6px; right: 10px; }
+body.touch #hud-timer { font-size: 28px; }
+body.touch #hud-stars { font-size: 18px; margin-top: 2px; }
+body.touch #hud-map { top: 66px; right: 8px; bottom: auto; padding: 4px; }
+body.touch #minimap { width: 112px; height: 104px; }
+body.touch #hud-radio { font-size: 10px; }
+body.touch #hud-speed { top: 196px; right: 12px; bottom: auto; font-size: 12px; }
+body.touch #hud-speed b { font-size: 20px; }
+body.touch #hud-nitro { width: 90px; }
+body.touch #hud-progress { top: 92px; bottom: auto; left: 8px; width: 170px; padding: 6px 10px; }
+body.touch #hud-progress .lbl { font-size: 11px; }
+body.touch #hud-bar .seg { height: 7px; }
+body.touch #phone { top: 52px; bottom: auto; left: 50%; transform: translateX(-50%); width: min(380px, 46vw); padding: 8px 10px; animation: none; }
+body.touch #phone-text { font-size: 13px; }
+body.touch .avatar { width: 24px; height: 24px; font-size: 10px; }
+body.touch #toast { font-size: 24px; top: 26%; }
+body.touch #banner-top { font-size: 13px; }
+body.touch #banner-sub { font-size: 16px; }
+
+/* Painel da questão em telas baixas (celular na horizontal) */
+@media (max-height: 520px) {
+  #panel-wrap { padding: 6px; }
+  #panel { padding: 10px 14px; max-height: calc(100vh - 12px); border-radius: 12px; }
+  .p-device { font-size: 10px; padding-bottom: 4px; }
+  .p-local { font-size: 17px; margin-top: 4px; }
+  .p-meta { font-size: 10px; }
+  .p-enun { font-size: 15px; line-height: 1.35; margin: 6px 0; }
+  .p-grid svg { max-height: 130px; width: auto; }
+  .p-display { font-size: 26px; padding: 4px 10px; }
+  .keypad { gap: 4px; margin-top: 4px; }
+  .key { font-size: 18px; padding: 5px 0; }
+  .p-side { flex-basis: 150px; }
+  .btn-small { font-size: 12px; padding: 6px 8px; }
+  .crack { font-size: 34px; }
+  .status { font-size: 18px; }
+  .resol ol { font-size: 14px; }
+  .resol { padding: 6px 10px; margin-top: 6px; }
+  .title-neon { font-size: 54px; }
+  .story { font-size: 15px; margin: 10px auto; }
+  .end-title { font-size: 44px; }
+  .end-stats { font-size: 14px; padding: 8px 14px; }
+}

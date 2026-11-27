@@ -17,6 +17,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const S = 1 / 24;                 // 24 px de mundo = 1 unidade 3D
+// celular/tablet: começa com gráficos leves (sem bloom, resolução menor, textura menor)
+const MOVEL = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || location.search.includes('toque');
 let W_ = null;                    // dados do mundo vindos de game.js
 let renderer, scene, camera, composer, bloomPass, canvas3d;
 let player, headSpot, headTarget, underglow;
@@ -139,7 +141,7 @@ function buildLights() {
 
 function buildGround() {
   const { WORLD_W, WORLD_H, SAND_X, WATER_X, T, BS, NI, NJ, blocks } = W_;
-  const N = 4096;
+  const N = MOVEL ? 2048 : 4096;
   const tex = canvasTex(N, N, (g) => {
     g.scale(N / WORLD_W, N / WORLD_H);
     g.fillStyle = '#1a1824'; g.fillRect(0, 0, WORLD_W, WORLD_H);
@@ -668,7 +670,7 @@ let pedBody, pedHead, skidMesh, skidRef = null, skidLen = -1;
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 function buildPeds() {
   const quarteiroes = W_.blocks.filter((b) => !b.park);
-  const n = 150;
+  const n = MOVEL ? 80 : 150;
   const bodyGeo = new THREE.CapsuleGeometry(0.15, 0.42, 3, 6).translate(0, 0.38, 0);
   const headGeo = new THREE.SphereGeometry(0.13, 8, 6).translate(0, 0.86, 0);
   pedBody = new THREE.InstancedMesh(bodyGeo, new THREE.MeshStandardMaterial({ roughness: 0.7 }), n);
@@ -784,6 +786,7 @@ function init(world) {
   bloomPass = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.7, 0.5, 0.72);
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
+  if (MOVEL) { setBloom(false); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1)); perfChecked = true; }
   resize();
   window.addEventListener('resize', resize);
 }

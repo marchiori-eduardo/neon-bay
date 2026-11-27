@@ -14,6 +14,10 @@
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
+  // celular/tablet: tela de toque → mostra os controles na tela
+  const TOQUE = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || location.search.includes('toque');
+  if (TOQUE) document.body.classList.add('touch');
+  const retrato = () => TOQUE && window.innerHeight > window.innerWidth;
 
   // =====================================================================
   // 1. CONFIGURAÇÃO
@@ -241,7 +245,7 @@
 
   function atualizarCarro(dt) {
     const c = G.car;
-    const up = keys.has('ArrowUp') || keys.has('KeyW');
+    const up = keys.has('ArrowUp') || keys.has('KeyW') || keys.has('Turbo');
     const down = keys.has('ArrowDown') || keys.has('KeyS');
     const left = keys.has('ArrowLeft') || keys.has('KeyA');
     const right = keys.has('ArrowRight') || keys.has('KeyD');
@@ -253,7 +257,7 @@
     let lat = -c.vx * fy + c.vy * fx;
 
     // turbo (Shift): gasta a barra de nitro, que recarrega sozinha
-    const querTurbo = (keys.has('ShiftLeft') || keys.has('ShiftRight')) && up;
+    const querTurbo = ((keys.has('ShiftLeft') || keys.has('ShiftRight')) && up) || keys.has('Turbo');
     const turbo = querTurbo && G.nitro > 0.02;
     if (turbo) { G.nitro = Math.max(0, G.nitro - 0.38 * dt); if (!c.nitroOn) Som.turbo(); }
     else G.nitro = Math.min(1, G.nitro + 0.07 * dt);
@@ -742,7 +746,7 @@
 
   function abrirMissao() {
     G.estado = 'question';
-    keys.clear();
+    keys.clear(); soltarToque();
     G.car.vx = 0; G.car.vy = 0;
     Som.motor(0, false); Som.abafar(true);
     if (!G.q || G.respondida) { G.q = sortearQuestao(G.fase); G.dicaUsada = false; G.respondida = false; }
@@ -763,7 +767,7 @@
       <div id="p-hint-slot">${G.dicaUsada ? `<div class="p-hint">💡 ${q.resolucao[0]}</div>` : ''}</div>
       <div class="p-row" id="p-row">
         <div class="p-input-area">
-          <input id="p-input" class="p-display" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="?" maxlength="12">
+          <input id="p-input" class="p-display" inputmode="${TOQUE ? 'none' : 'numeric'}" ${TOQUE ? 'readonly' : ''} autocomplete="off" spellcheck="false" placeholder="?" maxlength="12">
           <div class="keypad">
             ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<button class="key" data-k="${d}">${d}</button>`).join('')}
             <button class="key del" data-k="del">⌫</button><button class="key" data-k="0">0</button><button class="key ok" data-k="ok">OK</button>
@@ -784,11 +788,11 @@
       if (k === 'ok') return responder();
       if (k === 'del') inp.value = inp.value.slice(0, -1);
       else if (inp.value.length < 12) inp.value += k;
-      inp.focus();
+      if (!TOQUE) inp.focus();
     }));
     $('p-dica').addEventListener('click', usarDica);
     $('p-sair').addEventListener('click', fecharPainel);
-    setTimeout(() => inp.focus(), 50);
+    if (!TOQUE) setTimeout(() => inp.focus(), 50);
   }
 
   function usarDica() {
@@ -1104,12 +1108,13 @@
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; lastDt = dt;
     if (G) {
-      if (G.estado === 'play' || G.estado === 'question') {
+      // celular em pé: o jogo fica parado até girar para a horizontal
+      if ((G.estado === 'play' || G.estado === 'question') && !retrato()) {
         G.tempo -= dt;
         if (G.tempo <= 0) { G.tempo = 0; fimDeJogo('tempo'); }
       }
       if (G.estado !== 'play') { Som.pneu(0); Som.sireneProx(G.estado === 'question' ? 0 : Som.sireneAtual * 0.95); }
-      if (G.estado === 'play') {
+      if (G.estado === 'play' && !retrato()) {
         atualizarCarro(dt);
         for (const a of traffic) atualizarAgente(a, dt);
         for (const a of G.cops) atualizarAgente(a, dt);
@@ -1176,10 +1181,50 @@
   window.addEventListener('resize', () => { resize(); });
 
   function pausar() { G.estado = 'pause'; Som.motor(0, false); $('screen-pause').classList.remove('hidden'); }
-  function retomar() { G.estado = 'play'; keys.clear(); $('screen-pause').classList.add('hidden'); }
+  function retomar() { G.estado = 'play'; keys.clear(); soltarToque(); $('screen-pause').classList.add('hidden'); }
+
+  // ---------- controles de toque ----------
+  function ligarToque() {
+    document.querySelectorAll('#touch-ui [data-tecla]').forEach((btn) => {
+      const code = btn.dataset.tecla;
+      const on = (e) => {
+        e.preventDefault();
+        if (!G || G.estado !== 'play') return;
+        keys.add(code); btn.classList.add('on');
+        if (code === 'Turbo' && G.nitro > 0.02) Som.turbo();
+        try { btn.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
+      };
+      const off = (e) => { e.preventDefault(); keys.delete(code); btn.classList.remove('on'); };
+      btn.addEventListener('pointerdown', on);
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => btn.addEventListener(ev, off));
+      btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
+    document.querySelectorAll('#touch-ui [data-acao]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!G) return;
+        const a = btn.dataset.acao;
+        if (a === 'pausa' && G.estado === 'play') pausar();
+        if (a === 'camera' && R3) { const m = R3.alternarCamera(); toast(m === 'chase' ? 'CÂMERA: ATRÁS' : 'CÂMERA: DE CIMA', '#00f0ff'); }
+        if (a === 'radio') { Som.trocarEstacao(); $('hud-radio').textContent = '♫ ' + Som.estacao; toast('♫ ' + Som.estacao, '#ff2bd6'); }
+        if (a === 'mudo') { const m = Som.alternarMudo(); btn.textContent = m ? '🔇' : '🔊'; }
+      });
+    });
+  }
+  function soltarToque() { document.querySelectorAll('#touch-ui .on').forEach((b) => b.classList.remove('on')); }
+  ligarToque();
+
+  function telaCheia() {
+    if (!TOQUE) return;
+    try {
+      const el = document.documentElement;
+      const p = el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen && el.webkitRequestFullscreen());
+      if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* ok */ } }).catch(() => {});
+    } catch (e) { /* navegador sem tela cheia (ex.: iPhone) */ }
+  }
 
   function comecar() {
     Som.init();
+    telaCheia();
     clearTimeout(finalTimer); $('credits').classList.add('hidden');
     $('screen-start').classList.add('hidden');
     $('screen-end').classList.add('hidden');

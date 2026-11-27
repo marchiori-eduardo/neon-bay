@@ -10,7 +10,7 @@
 📂 **Código-fonte:** https://github.com/marchiori-eduardo/neon-bay
 📘 **Banco de questões:** [BANCO_DE_QUESTOES.md](BANCO_DE_QUESTOES.md)
 
-> Recomendado: Chrome ou Edge no computador, com teclado e som ligado.
+> Funciona no computador (teclado) e no **celular/tablet** (controles na tela, jogando na horizontal). Recomendado: Chrome ou Edge, com som ligado.
 
 **Equipe:** Eduardo Marchiori · Eiji Hirahata Felix de Sa · Lucas Mateus Gomes Martins
 **Professor:** Alireza Mohebi Ashtiani · Matemática Discreta · CDIA · UTFPR
@@ -35,6 +35,7 @@
 
 - **WASD / setas:** dirigir · **Espaço:** freio de mão (derrapa!) · **Shift:** turbo
 - **C:** troca a câmera · **H:** buzina · **G:** gráficos leves (para PC fraco)
+- **No celular:** gire para a horizontal. ◀ ▶ viram o carro; ACELERAR, RÉ, TURBO e FREIO DE MÃO à direita; pausa, câmera, rádio e som no topo. O jogo entra em tela cheia e usa gráficos mais leves automaticamente.
 - Siga o **GPS** (minimapa e a seta flutuante sobre o carro) até o feixe de luz da missão e pare dentro dele.
 - Leia o problema e digite o **número** que responde (teclado ou teclado numérico na tela).
 - **Dica:** mostra o primeiro passo da resolução e custa 30 s.

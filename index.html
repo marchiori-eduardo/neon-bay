@@ -2,7 +2,10 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#07060f">
   <title>Neon Bay: O Último Golpe</title>
   <meta name="description" content="Escape room de Análise Combinatória em mundo aberto — Matemática Discreta, UTFPR.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,6 +45,31 @@
       <div id="hud-nitro" title="Turbo (Shift)"><div id="hud-nitro-fill"></div></div>
     </div>
     <div id="hud-keys">WASD dirigir · ESPAÇO freio de mão · SHIFT turbo · H buzina · C câmera · R rádio · M mudo · P pausa</div>
+
+    <!-- Controles de toque (aparecem só em celular/tablet) -->
+    <div id="touch-ui">
+      <div class="tc-acoes">
+        <button class="tc-mini" data-acao="pausa" aria-label="Pausar">❚❚</button>
+        <button class="tc-mini" data-acao="camera" aria-label="Trocar câmera">CAM</button>
+        <button class="tc-mini" data-acao="radio" aria-label="Trocar rádio">♫</button>
+        <button class="tc-mini" data-acao="mudo" aria-label="Som">🔊</button>
+      </div>
+      <div class="tc-left">
+        <button class="tc-btn tc-steer" data-tecla="KeyA" aria-label="Virar à esquerda">◀</button>
+        <button class="tc-btn tc-steer" data-tecla="KeyD" aria-label="Virar à direita">▶</button>
+      </div>
+      <div class="tc-right">
+        <div class="tc-col">
+          <button class="tc-btn tc-small tc-nitro" data-tecla="Turbo">TURBO</button>
+          <button class="tc-btn tc-small" data-tecla="Space">FREIO<br>MÃO</button>
+        </div>
+        <div class="tc-col">
+          <button class="tc-btn tc-brake" data-tecla="KeyS">RÉ</button>
+        </div>
+        <button class="tc-btn tc-gas" data-tecla="KeyW">ACELERAR</button>
+      </div>
+    </div>
+    <div id="rotate-hint"><div><div class="rot-icon">📱↻</div>Gire o celular para jogar na horizontal</div></div>
   </div>
 
   <!-- Celular com mensagens da Madame Zero -->
@@ -88,6 +116,7 @@
         <ul>
           <li><b>Dirija</b> com WASD ou setas. <b>Espaço</b> puxa o freio de mão (dá para derrapar!) e <b>Shift</b> liga o turbo.</li>
           <li><b>C</b> troca a câmera (atrás do carro / de cima) · <b>H</b> buzina · <b>G</b> gráficos leves para PC fraco.</li>
+          <li><b>No celular:</b> jogue na horizontal. ◀ ▶ viram o carro; ACELERAR, RÉ, TURBO e FREIO DE MÃO ficam à direita.</li>
           <li>Siga o <b>GPS</b> do minimapa até o marcador da missão e pare em cima dele.</li>
           <li>Cada trava mostra um problema de contagem. Digite o <b>número</b> que responde ao problema.</li>
           <li><b>5 missões</b>: precisam de 1, 2, 2, 3 e 4 acertos (12 no total). Depois, fuja até a Marina!</li>
