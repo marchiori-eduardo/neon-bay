@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neon Bay: O Último Golpe</title>
+  <meta name="description" content="Escape room de Análise Combinatória em mundo aberto — Matemática Discreta, UTFPR.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Monoton&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hidden">
+    <div id="hud-mission" class="hud-box">
+      <div class="mis-label">MISSÃO <span id="hud-fase">1</span>/5 · <span id="hud-nivel">Fácil</span></div>
+      <div id="hud-nome">Placa Fria</div>
+      <div id="hud-alvo">Desmanche do Tonho</div>
+      <div id="hud-phase-dots"></div>
+    </div>
+
+    <div id="hud-right">
+      <div id="hud-timer">20:00</div>
+      <div id="hud-stars" title="Nível de procurado (erros)"></div>
+    </div>
+
+    <div id="hud-progress" class="hud-box">
+      <div class="lbl">ACERTOS <b id="hud-hits">0</b>/12</div>
+      <div id="hud-bar"></div>
+      <div class="lbl small">ERROS <b id="hud-err">0</b>/5 · DICAS <b id="hud-dicas">0</b></div>
+    </div>
+
+    <div id="hud-map" class="hud-box">
+      <canvas id="minimap" width="210" height="196"></canvas>
+      <div id="hud-radio">♫ NEON FM 88.1</div>
+    </div>
+
+    <div id="hud-speed"><b id="hud-kmh">0</b> km/h
+      <div id="hud-nitro" title="Turbo (Shift)"><div id="hud-nitro-fill"></div></div>
+    </div>
+    <div id="hud-keys">WASD dirigir · ESPAÇO freio de mão · SHIFT turbo · H buzina · C câmera · R rádio · M mudo · P pausa</div>
+  </div>
+
+  <!-- Celular com mensagens da Madame Zero -->
+  <div id="phone" class="hidden">
+    <div class="phone-head"><span class="avatar" id="phone-avatar">MZ</span><span id="phone-from">Madame Zero</span><span class="phone-time">agora</span></div>
+    <div id="phone-text"></div>
+  </div>
+
+  <div id="banner" class="hidden">
+    <div id="banner-top"></div>
+    <div id="banner-main"></div>
+    <div id="banner-sub"></div>
+  </div>
+
+  <div id="toast"></div>
+  <div id="flash"></div>
+
+  <!-- Painel de missão (questão) -->
+  <div id="panel-wrap" class="hidden">
+    <div id="panel"></div>
+  </div>
+
+  <!-- ================= TELAS ================= -->
+  <div id="screen-start" class="screen">
+    <div class="start-inner">
+      <div class="title-neon">NEON BAY</div>
+      <div class="title-sub">O ÚLTIMO GOLPE</div>
+      <p class="story">
+        Neon Bay, 1986. A <b>Madame Zero</b> planejou o maior assalto da história da cidade: esvaziar o
+        <b>Banco Central</b>. Você é o <b>Ás</b>, o melhor piloto da costa. Em <b>20 minutos</b> a polícia fecha a cidade.
+        Cada missão termina numa trava — cadeado, terminal, cofre — que só abre com <b>Análise Combinatória</b>.
+      </p>
+      <div class="start-buttons">
+        <button class="btn btn-primary" id="btn-start">INICIAR O GOLPE</button>
+        <button class="btn" id="btn-howto">COMO JOGAR</button>
+      </div>
+      <div id="howto" class="hidden">
+        <ul>
+          <li><b>Dirija</b> com WASD ou setas. <b>Espaço</b> puxa o freio de mão (dá para derrapar!) e <b>Shift</b> liga o turbo.</li>
+          <li><b>C</b> troca a câmera (atrás do carro / de cima) · <b>H</b> buzina · <b>G</b> gráficos leves para PC fraco.</li>
+          <li>Siga o <b>GPS</b> do minimapa até o marcador da missão e pare em cima dele.</li>
+          <li>Cada trava mostra um problema de contagem. Digite o <b>número</b> que responde ao problema.</li>
+          <li><b>5 missões</b>: precisam de 1, 2, 2, 3 e 4 acertos (12 no total). Depois, fuja até a Marina!</li>
+          <li><b>Errou?</b> Ganha uma estrela de procurado e uma viatura passa a te caçar. <b>5 estrelas = preso.</b></li>
+          <li>Se uma viatura te alcançar, você perde <b>15 segundos</b>. Dicas custam <b>30 segundos</b>.</li>
+          <li><b>R</b> troca a estação do rádio · <b>M</b> silencia · <b>P</b> pausa.</li>
+        </ul>
+      </div>
+      <div id="best-score"></div>
+      <div class="credits">Projeto 2 · Matemática Discreta · UTFPR</div>
+    </div>
+  </div>
+
+  <div id="screen-pause" class="screen hidden">
+    <div class="end-inner">
+      <div class="end-title" style="color:var(--cyan)">PAUSADO</div>
+      <button class="btn btn-primary" id="btn-resume">CONTINUAR</button>
+      <button class="btn" id="btn-quit">ABANDONAR PARTIDA</button>
+    </div>
+  </div>
+
+  <div id="screen-end" class="screen hidden">
+    <div class="end-inner">
+      <div class="end-title" id="end-title">VOCÊ ESCAPOU!</div>
+      <div class="end-sub" id="end-sub"></div>
+      <div class="end-stats" id="end-stats"></div>
+      <button class="btn btn-primary" id="btn-restart">NOVA PARTIDA</button>
+      <button class="btn" id="btn-menu">MENU INICIAL</button>
+    </div>
+  </div>
+
+  <script src="js/combi.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+  <!-- Renderizador 3D (Three.js). Se não carregar, o jogo segue no modo 2D. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="js/render3d.js"></script>
+</body>
+</html>
