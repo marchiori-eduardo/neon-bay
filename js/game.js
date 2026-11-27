@@ -16,7 +16,11 @@
   const $ = (id) => document.getElementById(id);
   // celular/tablet: tela de toque → mostra os controles na tela
   const TOQUE = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || location.search.includes('toque');
-  if (TOQUE) document.body.classList.add('touch');
+  if (TOQUE) {
+    document.body.classList.add('touch');
+    // os controles começam escondidos no HTML; só aparecem em tela de toque
+    for (const id of ['touch-ui', 'rotate-hint']) { const el = document.getElementById(id); if (el) el.style.display = ''; }
+  }
   const retrato = () => TOQUE && window.innerHeight > window.innerWidth;
 
   // =====================================================================

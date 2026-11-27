@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Monoton&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261127b">
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -47,7 +47,7 @@
     <div id="hud-keys">WASD dirigir · ESPAÇO freio de mão · SHIFT turbo · H buzina · C câmera · R rádio · M mudo · P pausa</div>
 
     <!-- Controles de toque (aparecem só em celular/tablet) -->
-    <div id="touch-ui">
+    <div id="touch-ui" style="display:none">
       <div class="tc-acoes">
         <button class="tc-mini" data-acao="pausa" aria-label="Pausar">❚❚</button>
         <button class="tc-mini" data-acao="camera" aria-label="Trocar câmera">CAM</button>
@@ -69,7 +69,7 @@
         <button class="tc-btn tc-gas" data-tecla="KeyW">ACELERAR</button>
       </div>
     </div>
-    <div id="rotate-hint"><div><div class="rot-icon">📱↻</div>Gire o celular para jogar na horizontal</div></div>
+    <div id="rotate-hint" style="display:none"><div><div class="rot-icon">📱↻</div>Gire o celular para jogar na horizontal</div></div>
   </div>
 
   <!-- Celular com mensagens da Madame Zero -->
@@ -148,10 +148,10 @@
     </div>
   </div>
 
-  <script src="js/combi.js"></script>
-  <script src="js/questions.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/game.js"></script>
+  <script src="js/combi.js?v=20261127b"></script>
+  <script src="js/questions.js?v=20261127b"></script>
+  <script src="js/audio.js?v=20261127b"></script>
+  <script src="js/game.js?v=20261127b"></script>
   <!-- Renderizador 3D (Three.js). Se não carregar, o jogo segue no modo 2D. -->
   <script type="importmap">
     {
@@ -161,6 +161,6 @@
       }
     }
   </script>
-  <script type="module" src="js/render3d.js"></script>
+  <script type="module" src="js/render3d.js?v=20261127b"></script>
 </body>
 </html>
