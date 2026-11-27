@@ -6,7 +6,11 @@
 > Você é o **Ás**, o melhor piloto da costa. Em **20 minutos** a polícia fecha a cidade.
 > Cada missão termina numa trava (placa, celular, terminal, GPS, cofre) que só abre com **contagem**.
 
-🎮 **Jogar:** `https://<seu-usuario>.github.io/<nome-do-repositorio>/` *(link após publicar no GitHub Pages, veja abaixo)*
+🎮 **Jogar:** **https://marchiori-eduardo.github.io/neon-bay/**
+📂 **Código-fonte:** https://github.com/marchiori-eduardo/neon-bay
+📘 **Banco de questões:** [BANCO_DE_QUESTOES.md](BANCO_DE_QUESTOES.md)
+
+> Recomendado: Chrome ou Edge no computador, com teclado e som ligado.
 
 ---
 
@@ -109,20 +113,10 @@ Depois abra `http://localhost:8000`. (Abrir `index.html` com dois cliques també
 
 **Modo de teste:** `http://localhost:8000/?debug` expõe `NEON.irAoAlvo()` e `NEON.resposta()` no console, para demonstrar as fases rapidamente na apresentação.
 
-## Publicar no GitHub Pages
+## Publicação
 
-1. Crie um repositório público no GitHub (ex.: `neon-bay`).
-2. Envie os arquivos:
-   ```powershell
-   git init
-   git add .
-   git commit -m "Neon Bay: O Último Golpe"
-   git branch -M main
-   git remote add origin https://github.com/<seu-usuario>/neon-bay.git
-   git push -u origin main
-   ```
-3. No repositório: **Settings → Pages → Source: Deploy from a branch → `main` / `(root)` → Save**.
-4. Em cerca de 1 minuto o jogo estará em `https://<seu-usuario>.github.io/neon-bay/`.
+O jogo é publicado pelo **GitHub Pages** direto da branch `main` (pasta raiz), em
+**https://marchiori-eduardo.github.io/neon-bay/**. Cada `git push` na `main` atualiza o jogo em cerca de 1 minuto.
 
 ## Uso de Inteligência Artificial
 
