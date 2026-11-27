@@ -226,21 +226,64 @@ function buildWater() {
   // barcos
   for (const b of boats) {
     const g = new THREE.Group();
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.9, 1.9), new THREE.MeshStandardMaterial({ color: 0xe8e8f0, roughness: 0.4 }));
-    hull.position.y = 0.45; g.add(hull);
-    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.8, 1.5), new THREE.MeshStandardMaterial({ color: b.c, emissive: b.c, emissiveIntensity: 0.6 }));
-    cab.position.set(-0.6, 1.2, 0); g.add(cab);
+    g.add(makeLancha(b.c, b.fuga));
     g.position.set(b.x * S, 0, b.y * S); g.rotation.y = -b.a;
     if (b.fuga) {
       // rastro de espuma (aparece quando a lancha parte no final)
       const wake = new THREE.Mesh(new THREE.PlaneGeometry(14, 3.2).rotateX(-Math.PI / 2),
         new THREE.MeshBasicMaterial({ map: DOT, color: 0xcff6ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
-      wake.position.set(-8, 0.1, 0); g.add(wake); g.userData.wake = wake;
-      const luz = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: 0x00f0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-      luz.scale.set(3, 3, 1); luz.position.set(-0.6, 2, 0); g.add(luz);
+      wake.position.set(-9.5, 0.08, 0); g.add(wake); g.userData.wake = wake;
     }
     scene.add(g); boatMeshes.push({ g, b });
   }
+}
+
+// Lancha: casco com proa levantada e afinada, faixa neon, para-brisa, console,
+// motor de popa e (na lancha da fuga) barras de ouro no convés.
+function makeLancha(cor, fuga) {
+  const lancha = new THREE.Group();
+  const afinarProa = (geo) => {
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i);
+      if (x > 0.4) { const k = Math.min(1, (x - 0.4) / 2.9); p.setZ(i, p.getZ(i) * (1 - k * k * 0.92)); }
+    }
+    geo.computeVertexNormals(); return geo;
+  };
+  const casco = afinarProa(extrude([[-3.0, -0.3], [1.6, -0.3], [3.3, 0.55], [3.25, 0.75], [-3.0, 0.75]], 2.1, 0.08));
+  lancha.add(new THREE.Mesh(casco, new THREE.MeshStandardMaterial({ color: 0xf2f2f8, metalness: 0.25, roughness: 0.3 })));
+  // faixa neon no costado (levemente maior que o casco)
+  const faixa = afinarProa(extrude([[-3.02, 0.22], [2.2, 0.22], [2.75, 0.5], [-3.02, 0.5]], 2.16, 0.02));
+  lancha.add(new THREE.Mesh(faixa, new THREE.MeshBasicMaterial({ color: cor, toneMapped: false })));
+  // casco inferior escuro (linha d'água)
+  const fundo = afinarProa(extrude([[-3.0, -0.3], [1.6, -0.3], [2.2, 0.0], [-3.0, 0.0]], 2.14, 0.02));
+  lancha.add(new THREE.Mesh(fundo, new THREE.MeshStandardMaterial({ color: 0x1a1430, roughness: 0.6 })));
+  // convés de madeira na popa
+  const conves = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.06, 1.85), new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: 0.8 }));
+  conves.position.set(-1.2, 0.78, 0); lancha.add(conves);
+  // para-brisa inclinado
+  const vidro = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 1.7), new THREE.MeshStandardMaterial({ color: 0x9fe8ff, metalness: 0.9, roughness: 0.05, transparent: true, opacity: 0.45 }));
+  vidro.position.set(0.75, 1.02, 0); vidro.rotation.z = -0.55; lancha.add(vidro);
+  // console do piloto e bancos
+  const escuro = new THREE.MeshStandardMaterial({ color: 0x15121f, roughness: 0.5 });
+  const consol = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.8), escuro); consol.position.set(0.15, 1.02, 0.35); lancha.add(consol);
+  const banco = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.3, 1.6), new THREE.MeshStandardMaterial({ color: cor, roughness: 0.6 }));
+  banco.position.set(-0.9, 0.95, 0); lancha.add(banco);
+  // motor de popa
+  const motor = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.75, 0.42), escuro); motor.position.set(-3.2, 0.7, 0); lancha.add(motor);
+  const tampa = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.12, 0.44), new THREE.MeshBasicMaterial({ color: cor, toneMapped: false }));
+  tampa.position.set(-3.2, 1.1, 0); lancha.add(tampa);
+  // luz de navegação na proa
+  const luz = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 3, 3), toneMapped: false }));
+  luz.position.set(3.1, 0.85, 0); lancha.add(luz);
+  if (fuga) { // o ouro do Banco Central
+    const ouro = new THREE.MeshStandardMaterial({ color: 0xffd23f, metalness: 1, roughness: 0.2, emissive: 0x8a6400, emissiveIntensity: 0.6 });
+    [[-2.1, 0.88, -0.4], [-2.1, 0.88, 0.05], [-2.1, 0.88, 0.5], [-2.1, 1.02, -0.18], [-2.1, 1.02, 0.28]].forEach(([x, y, z]) => {
+      const barra = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.38), ouro); barra.position.set(x, y, z); lancha.add(barra);
+    });
+  }
+  lancha.position.y = -0.12; // casco um pouco afundado na água
+  return lancha;
 }
 
 function windowTextures(tint, seed) {
@@ -778,12 +821,20 @@ function syncAgents(lista, now) {
 // ---------------------------------------------------------------------
 // Cutscene final: o carro entra no píer, a lancha parte rumo ao sol
 // ---------------------------------------------------------------------
-const CARRO_ATE = 2.6, LANCHA_SAI = 2.9;
+const TOPO_PIER = 0.28;
+function alturaPier(x, y) {
+  for (const p of W_.piers) {
+    if (x > p.x - 30 && x < p.x + p.w && y > p.y - 6 && y < p.y + p.h + 6) return TOPO_PIER * Math.min(1, Math.max(0, (x - (p.x - 30)) / 50));
+  }
+  return 0;
+}
+const CARRO_ATE = 3.2, LANCHA_SAI = 3.6;
 const easeIO = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 function lanchaFuga() { return boatMeshes.find((o) => o.b.fuga); }
+const tempoFinal = (G, now) => (G.cut.fixo !== undefined ? G.cut.fixo : (now - G.cut.t0) / 1000);
 function atualizarFinal(G, now) {
   if (G.estado !== 'cutscene' || !G.cut) return;
-  const t = (now - G.cut.t0) / 1000;
+  const t = tempoFinal(G, now);
   const L = lanchaFuga();
   if (G.cut.x0 === undefined) {
     G.cut.x0 = G.car.x; G.cut.y0 = G.car.y;
@@ -796,7 +847,7 @@ function atualizarFinal(G, now) {
   if (t < CARRO_ATE) {
     const k = easeIO(Math.min(1, t / CARRO_ATE));
     const x = G.cut.x0 + (fimX - G.cut.x0) * k, y = G.cut.y0 + (pierY - G.cut.y0) * Math.min(1, k * 2.5);
-    player.position.set(x * S, 0, y * S);
+    player.position.set(x * S, alturaPier(x, y), y * S);
     // vira suavemente para o leste (direção do píer)
     if (G.cut.rot === undefined) G.cut.rot = Math.atan2(Math.sin(-G.car.ang), Math.cos(-G.car.ang));
     G.cut.rot *= 0.9;
@@ -804,13 +855,13 @@ function atualizarFinal(G, now) {
     player.visible = true;
     for (const w of player.userData.wheels) w.rotation.z -= 0.35;
   } else {
-    player.position.set(fimX * S, 0, pierY * S);
+    player.position.set(fimX * S, TOPO_PIER, pierY * S);
     player.rotation.y = 0;
     player.visible = t < CARRO_ATE + 0.25; // "embarca" na lancha
   }
   // 2) a lancha acelera rumo ao sol, deixando rastro
   const bt = Math.max(0, t - LANCHA_SAI);
-  const dist = Math.min(520, 0.5 * 2.6 * bt * bt + 3 * bt);
+  const dist = Math.min(520, 0.5 * 1.7 * bt * bt + 2.5 * bt);
   const [ux, uz] = G.cut.dir;
   L.g.position.x = L.b.x * S + ux * dist;
   L.g.position.z = L.b.y * S + uz * dist;
@@ -820,16 +871,16 @@ function atualizarFinal(G, now) {
   L.g.userData.wake.material.opacity = Math.min(0.85, bt * 0.6);
 }
 function cameraFinal(G, dt, now) {
-  const t = (now - G.cut.t0) / 1000, L = lanchaFuga();
+  const t = tempoFinal(G, now), L = lanchaFuga();
   const car = player.position, boat = L.g.position, [ux, uz] = G.cut.dir || [1, 0];
   let pos, look, shot;
   if (t < CARRO_ATE) { shot = 0; pos = car.clone().add(new THREE.Vector3(-3.4, 1.7, 4.2)); look = car.clone().add(new THREE.Vector3(1.5, 0.6, 0)); }
-  else if (t < 7.5) { shot = 1; pos = boat.clone().add(new THREE.Vector3(-ux * 4 - uz * 8, 2.6, -uz * 4 + ux * 8)); look = boat.clone().add(new THREE.Vector3(ux * 2, 0.9, uz * 2)); }
+  else if (t < 9.5) { shot = 1; pos = boat.clone().add(new THREE.Vector3(-ux * 4 - uz * 8, 2.6, -uz * 4 + ux * 8)); look = boat.clone().add(new THREE.Vector3(ux * 2, 0.9, uz * 2)); }
   else {
     shot = 2;
     // câmera segue atrás da lancha, mais devagar que ela: o barco vai se afastando rumo ao sol
     const percorrido = Math.hypot(boat.x - L.b.x * S, boat.z - L.b.y * S);
-    const atras = 9 + Math.min(60, (t - 7.5) * 2.2);
+    const atras = 10 + Math.min(55, (t - 9.5) * 1.6);
     const base = Math.max(0, percorrido - atras);
     pos = new THREE.Vector3(L.b.x * S + ux * base - ux * 2, 3.2, L.b.y * S + uz * base - uz * 2);
     look = boat.clone().add(new THREE.Vector3(ux * 6, 1.5, uz * 6));
@@ -895,8 +946,8 @@ function frame(st) {
   const { G, traffic, particles, now, dt, shake, alvo, alvoNode, corAlvo, mostrarAlvo } = st;
   const c = G.car;
 
-  // jogador
-  player.position.set(c.x * S, 0, c.y * S);
+  // jogador (sobe no píer, com uma pequena rampa na entrada)
+  player.position.set(c.x * S, alturaPier(c.x, c.y), c.y * S);
   player.rotation.y = -c.ang;
   const fx = Math.cos(c.ang), fy = Math.sin(c.ang);
   const fwd = c.vx * fx + c.vy * fy, lat = -c.vx * fy + c.vy * fx;

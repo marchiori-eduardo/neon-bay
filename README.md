@@ -12,6 +12,9 @@
 
 > Recomendado: Chrome ou Edge no computador, com teclado e som ligado.
 
+**Equipe:** Eduardo Marchiori · Eiji Hirahata Felix de Sa · Lucas Mateus Gomes Martins
+**Professor:** Alireza Mohebi Ashtiani · Matemática Discreta · CDIA · UTFPR
+
 ---
 
 ## O que torna o jogo diferente
@@ -118,6 +121,7 @@ Depois abra `http://localhost:8000`. (Abrir `index.html` com dois cliques també
 | `NEON.fase(4)` | pula para a missão 4 (vale de 1 a 5), com os acertos anteriores já contados |
 | `NEON.fuga()` | pula para a fuga final (12/12 acertos) |
 | `NEON.final()` | roda direto a cutscene final com os créditos |
+| `NEON.congelar(5)` | congela a cutscene no segundo 5 (`NEON.congelar()` solta) |
 | `NEON.irAoAlvo()` | teletransporta o carro até o marcador da missão |
 | `NEON.resposta()` | mostra a resposta da questão aberta |
 

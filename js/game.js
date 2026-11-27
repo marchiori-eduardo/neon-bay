@@ -980,8 +980,9 @@
   }
 
   // ---------- Final: o carro entra no píer, a lancha parte rumo ao sol e sobem os créditos ----------
-  const EQUIPE = ['Eduardo Marchiori']; // ← adicione aqui os nomes dos integrantes do grupo
-  const DURACAO_FINAL = 19000;
+  const EQUIPE = ['EDUARDO MARCHIORI', 'EIJI HIRAHATA FELIX DE SA', 'LUCAS MATEUS GOMES MARTINS'];
+  const PROFESSOR = 'ALIREZA MOHEBI ASHTIANI';
+  const DURACAO_FINAL = 34000;
   let finalTimer = null;
 
   function iniciarCutscene() {
@@ -1011,6 +1012,7 @@
         <p class="cr-note">60 questões, todas conferidas por força bruta</p></div>
       <div class="cr-block"><h3>TECNOLOGIA</h3><p>JavaScript · Three.js · Web Audio API</p><p>Trilha sonora gerada por código</p></div>
       <div class="cr-block"><h3>DISCIPLINA</h3><p>Matemática Discreta</p><p>Ciência de Dados e Inteligência Artificial · UTFPR</p></div>
+      <div class="cr-block"><h3>PROFESSOR</h3><p>${PROFESSOR}</p></div>
       <div class="cr-block"><h3>AGRADECIMENTOS ESPECIAIS</h3><p>Aos 4 960 PINs com pelo menos um algarismo repetido</p><p>Aos 20 160 anagramas de DINHEIRO</p><p>E a você, por jogar.</p></div>
       <div class="cr-end">FIM?</div>`;
     const cr = $('credits');
@@ -1019,7 +1021,7 @@
     roll.style.animation = 'none'; void roll.offsetWidth; roll.style.animation = '';
     clearTimeout(finalTimer);
     finalTimer = setTimeout(terminarCutscene, DURACAO_FINAL);
-    setTimeout(() => { if (G.estado === 'cutscene') { Som.turbo(); Som.buzina(); } }, 2900); // a lancha parte
+    setTimeout(() => { if (G.estado === 'cutscene') { Som.turbo(); Som.buzina(); } }, 3600); // a lancha parte
   }
 
   function terminarCutscene() {
@@ -1236,6 +1238,13 @@
         if (R3) R3.resetCamera(G);
         iniciarFuga();
         return 'Fuga! Dirija até a Marina (ou use NEON.irAoAlvo()).';
+      },
+      // congela a cutscene final no segundo t (para revisar cada tomada); NEON.congelar() solta
+      congelar(t) {
+        if (!G || G.estado !== 'cutscene') return 'Rode NEON.final() primeiro.';
+        clearTimeout(finalTimer);
+        if (t === undefined) { G.cut.t0 = performance.now() - (G.cut.fixo || 0) * 1000; delete G.cut.fixo; finalTimer = setTimeout(terminarCutscene, 15000); return 'Solto.'; }
+        G.cut.fixo = t; return `Congelado em ${t}s`;
       },
       // pula direto para a cutscene final
       final() { this.fuga(); setTimeout(() => { this.irAoAlvo(); }, 3200); return 'Rodando o final...'; },

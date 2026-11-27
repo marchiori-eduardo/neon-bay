@@ -181,7 +181,7 @@ b { color: #fff; }
 #credits { position: fixed; inset: 0; overflow: hidden; cursor: pointer;
   background: linear-gradient(90deg, rgba(5, 3, 15, 0.82) 0%, rgba(5, 3, 15, 0.55) 34%, transparent 55%); }
 #credits-roll { position: absolute; left: 6vw; width: min(460px, 88vw); top: 0; text-align: center;
-  animation: creditsRoll 17s linear 2.4s both; }
+  animation: creditsRoll 30s linear 3s both; }
 .cr-title { font-family: 'Monoton', 'Rajdhani', sans-serif; font-size: clamp(44px, 7vw, 76px); color: #ffe6fb;
   text-shadow: 0 0 10px var(--pink), 0 0 30px var(--pink); line-height: 1; }
 .cr-sub { letter-spacing: 10px; color: var(--cyan); text-shadow: 0 0 10px var(--cyan); font-weight: 700; font-size: 22px; margin-bottom: 30px; }
